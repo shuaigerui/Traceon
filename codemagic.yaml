@@ -19,12 +19,12 @@ workflows:
     scripts:
       - name: Set project settings
         script: |
-          # 直接指定 workspace 和 scheme（避免自动检测选到 Facebook SDK）
-          XCODE_WORKSPACE="HandoverPro.xcworkspace"
+          # 这个工程使用 Xcode 工程文件，没有 CocoaPods workspace。
+          XCODE_PROJECT="HandoverPro.xcodeproj"
           XCODE_SCHEME="HandoverPro"
-          echo "XCODE_WORKSPACE=$XCODE_WORKSPACE" >> $CM_ENV
+          echo "XCODE_PROJECT=$XCODE_PROJECT" >> $CM_ENV
           echo "XCODE_SCHEME=$XCODE_SCHEME" >> $CM_ENV
-          echo "Workspace: $XCODE_WORKSPACE"
+          echo "Project: $XCODE_PROJECT"
           echo "Scheme: $XCODE_SCHEME"
       
       - name: Install CocoaPods dependencies
@@ -41,7 +41,7 @@ workflows:
       
       - name: Set up code signing settings on Xcode project
         script: |
-          xcode-project use-profiles
+          xcode-project use-profiles --project "$XCODE_PROJECT"
       
       - name: Verify signing profiles
         script: |
@@ -58,7 +58,7 @@ workflows:
           done
           echo ""
           echo "===== 各 Target 签名配置 ====="
-          xcodebuild -workspace "$XCODE_WORKSPACE" -scheme "$XCODE_SCHEME" -showBuildSettings 2>/dev/null | grep -E "PRODUCT_BUNDLE_IDENTIFIER|PROVISIONING_PROFILE|CODE_SIGN|DEVELOPMENT_TEAM" || true
+          xcodebuild -project "$XCODE_PROJECT" -scheme "$XCODE_SCHEME" -showBuildSettings 2>/dev/null | grep -E "PRODUCT_BUNDLE_IDENTIFIER|PROVISIONING_PROFILE|CODE_SIGN|DEVELOPMENT_TEAM" || true
       
       - name: Increment build number
         script: |
@@ -87,7 +87,7 @@ workflows:
       - name: Build ipa for distribution
         script: |
           xcode-project build-ipa \
-            --workspace "$XCODE_WORKSPACE" \
+            --project "$XCODE_PROJECT" \
             --scheme "$XCODE_SCHEME"
     
     artifacts:
